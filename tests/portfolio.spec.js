@@ -41,7 +41,9 @@ test('clicks through all pages, project dialogs, and course links', async ({ pag
     });
     await page.goto('/');
     await expect(page.getByRole('heading', { name: 'Magnus E. Bennett' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Welcome to my portfolio.' })).toBeVisible();
     await expect(page.getByText('DTU student with a passion for programming')).toBeVisible();
+    await expect(page.getByRole('img', { name: 'Self Portrait' })).toBeVisible();
     await expect(page.getByRole('heading', { name: 'My timeline' })).toBeVisible();
     await expect(page.getByRole('link', { name: 'LinkedIn' })).toHaveAttribute('href', 'https://www.linkedin.com/in/magn3144/');
     await assertNoOverflow(page);

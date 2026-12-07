@@ -10,15 +10,16 @@ import githubIcon from '../images/github.png';
 import unityIcon from '../images/unity.png';
 import linkedinIcon from '../images/linkedin.png';
 import '../global.css';
-import '../style_home.css';
 import '../style_projects.css';
 import '../style_courses_grades.css';
 import './responsive.css';
+import './homepage.css';
 
 const pages = {
     home: {
         label: 'Home', url: './index.html', image: homeCover, Component: Home,
-        welcome: 'Welcome to my portfolio. I do machine learning, data-science, programming and game development',
+        title: 'Welcome to my portfolio.',
+        welcome: 'I do machine learning, data-science, programming and game development',
     },
     projects: {
         label: 'Projects', url: './projects.html', image: projectsCover, Component: Projects,
@@ -63,7 +64,7 @@ function Header({ page }) {
     }, [expanded]);
 
     return (
-        <header className={expanded ? 'portfolio-header menu-open' : 'portfolio-header'}>
+        <header className={`portfolio-header page-${page}${expanded ? ' menu-open' : ''}`}>
             <h1 className="name-displayer">Magnus E. Bennett</h1>
             <nav id="site-navigation" ref={navigation} aria-label="Main" className={expanded ? 'navigation-bar active' : 'navigation-bar'} onClick={(event) => {
                 if (event.target === event.currentTarget) {
@@ -87,7 +88,12 @@ function Header({ page }) {
                 <span className="burger-menu-line" />
             </button>
             <figure className="background-container">
-                <p className="welcome-displayer">{pages[page].welcome}</p>
+                {pages[page].title ? (
+                    <div className="welcome-displayer">
+                        <h2>{pages[page].title}</h2>
+                        <p>{pages[page].welcome}</p>
+                    </div>
+                ) : <p className="welcome-displayer">{pages[page].welcome}</p>}
                 <img className="cover-displayer" src={pages[page].image} alt="" fetchPriority="high" />
             </figure>
         </header>
