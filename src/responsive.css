@@ -243,6 +243,41 @@ a.course-row:hover { box-shadow: 0 0 12px #0004; }
     scroll-margin-top: 5rem;
 }
 
+/* Keep the cover diagram intact instead of cropping or covering it with text. */
+#master-thesis .project-image-container {
+    display: grid;
+    grid-template-rows: minmax(0, 1fr) auto;
+    transform: none;
+    background: #f7f6f2;
+}
+#master-thesis .project-image-container img {
+    grid-row: 1;
+    object-fit: contain;
+    min-height: 0;
+    padding: clamp(.35rem, 2vw, 1.5rem);
+}
+#master-thesis .project-item-title {
+    grid-row: 2;
+    position: static;
+    transform: none;
+    margin: 0;
+    font-size: clamp(.8rem, 1.5vw, 1.35rem);
+    padding: .65rem .5rem;
+}
+.thesis-dialog-image {
+    height: clamp(8rem, 33vw, 19rem);
+    padding: clamp(.6rem, 2.5vw, 2rem);
+    background: #f7f6f2;
+    border-bottom: 1px solid #e6e2d9;
+}
+.thesis-dialog-image .popup-image { object-fit: contain; }
+.thesis-dialog-title {
+    font-size: clamp(1.2rem, 2.5vw, 2rem);
+    line-height: 1.2;
+    text-wrap: balance;
+    margin-bottom: .6rem;
+}
+
 #popup-text > .date-text {
     display: block;
     margin-bottom: .65rem;

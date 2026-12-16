@@ -1,6 +1,6 @@
 import { Fragment, useEffect, useRef, useState } from 'react';
 import projectCsv from '../ProjectsHTML.csv?raw';
-import thesisSearch from '../images/thesis-search.svg';
+import thesisCoverTree from '../images/thesis-cover-tree.webp';
 
 const imageUrls = import.meta.glob('../images/*.{jpg,png,PNG,ico}', {
     eager: true, import: 'default', query: '?url',
@@ -13,7 +13,8 @@ const thesis = {
     name: 'Master’s Thesis: LLM Theorem Proving in Lean',
     category: 'ML / Data',
     date: 'DTU Compute · November 2026',
-    cover: thesisSearch,
+    cover: thesisCoverTree,
+    coverAlt: 'Proof search tree from the thesis cover, with the successful path highlighted in red',
     description: 'Co-evolutionary Synthetic Data Generation for Formal Mathematics<br><br>' +
         'I implemented the AND–OR tree search described in the AlphaProof paper for Lean and integrated it into the Self-Play Theorem Prover (STP) training loop. ' +
         'The system generates its own conjectures for training, and I parallelized the training pipeline across multiple GPUs and CPU cores.<br><br>' +
@@ -45,11 +46,11 @@ function ProjectCard({ project, onOpen }) {
                 <span className="project-item-title">{name}</span>
                 <img src={cover ?? image(file)} alt="" loading="lazy" />
             </span>
-            <span className="project-text-container" aria-hidden="true">
+            {!cover && <span className="project-text-container" aria-hidden="true">
                 <strong>{name}</strong>
                 <span className="date-text">{date}</span>
                 <span>{excerpt.length > 100 ? excerpt.slice(0, 100) + '...' : excerpt}</span>
-            </span>
+            </span>}
         </button>
     );
 }
@@ -84,11 +85,12 @@ function ProjectDialog({ project, onClose }) {
             onClick={closeOnBackdrop}>
             <button ref={closeButton} type="button" className="dialog-close"
                 aria-label="Close project" onClick={close}>×</button>
-            <div className="project-dialog-image">
-                <img src={project.cover ?? image(project.file)} alt="" className="popup-image" />
-                <h2 className="centered-on-image" id="project-title">{project.name}</h2>
+            <div className={project.coverAlt ? "project-dialog-image thesis-dialog-image" : "project-dialog-image"}>
+                <img src={project.cover ?? image(project.file)} alt={project.coverAlt ?? ""} className="popup-image" />
+                {!project.coverAlt && <h2 className="centered-on-image" id="project-title">{project.name}</h2>}
             </div>
             <div id="popup-text">
+                {project.coverAlt && <h2 className="thesis-dialog-title" id="project-title">{project.name}</h2>}
                 <span className="date-text">{project.date}</span>
                 <div className="project-description">
                     {project.description.split('<br><br>').map((paragraph, i) => (

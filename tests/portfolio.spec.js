@@ -146,6 +146,13 @@ test('opens the thesis from the homepage link', async ({ page }) => {
     await expect(card).toBeInViewport();
     await card.click();
     const dialog = page.getByRole('dialog');
+    const cover = dialog.getByRole('img', {name: /proof search tree from the thesis cover/i});
+    await expect(cover).toBeVisible();
+    await expect(cover).toHaveAttribute('src', /thesis-cover-tree/);
+    await expect(cover).toHaveCSS('object-fit', 'contain');
+    const cardArtwork = card.locator('img');
+    await expect(cardArtwork).toHaveAttribute('src', /thesis-cover-tree/);
+    await expect(cardArtwork).toHaveCSS('object-fit', 'contain');
     await expect(dialog.getByText(/parallelized the training pipeline across multiple GPUs and CPU cores/)).toBeVisible();
     await expect(dialog.getByText(/from 2% to over 3.5%/)).toBeVisible();
     await expect(dialog.getByText(/overtook expert iteration in cumulative solve rate/)).toBeVisible();
