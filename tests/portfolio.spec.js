@@ -72,12 +72,33 @@ test('clicks through all pages, project dialogs, and course links', async ({ pag
         const dialog = page.getByRole('dialog');
         await expect(dialog).toBeVisible();
         await expect(dialog.getByRole('heading')).toHaveText(await card.getAttribute('aria-label'));
+        const date = await dialog.locator('#popup-text > .date-text').boundingBox();
+        const description = await dialog.locator('.project-description').boundingBox();
+        expect(description.y).toBeGreaterThan(date.y + date.height);
+        const links = dialog.locator('.project-source-links a');
+        for (const link of await links.all()) {
+            await expect(link).toHaveAttribute('target', '_blank');
+            const icon = link.locator('img');
+            await expect.poll(() => icon.evaluate((img) => img.complete && img.naturalWidth > 0)).toBe(true);
+            expect((await link.boundingBox()).y).toBeGreaterThan(description.y + description.height);
+        }
         if (i === 0) {
             await expect(dialog.getByRole('link', {name: 'Self-play training code'})).toHaveAttribute('href', 'https://github.com/magn3144/alpha-STP');
             await expect(dialog.getByRole('link', {name: 'Tree-search prover code'})).toHaveAttribute('href', 'https://github.com/magn3144/delta-proof');
-            await screenshot(page, info.project.name, 'project-detail');
+            await expect(links).toHaveCount(2);
+            for (const link of await links.all()) {
+                await expect(link.locator('img')).toHaveAttribute('src', /github/);
+            }
+            const repo = 'https://github.com/magn3144/alpha-STP';
+            await context.route(repo, (route) => route.fulfill({ body: 'GitHub link target verified' }));
+            const [sourceTab] = await Promise.all([context.waitForEvent('page'), links.first().click()]);
+            await expect(sourceTab).toHaveURL(repo);
+            await sourceTab.close();
+            await links.first().scrollIntoViewIfNeeded();
+            await screenshot(page, info.project.name, 'project-repositories');
             await page.keyboard.press('Escape');
         } else if (i === 1) {
+            await expect(dialog.getByRole('link', {name: 'View on GitHub'})).toHaveAttribute('href', 'https://github.com/TheGoldenChicken/decision_transformer');
             await page.mouse.click(1, 1);
         } else {
             await dialog.getByRole('button', {name: 'Close project'}).click();
@@ -128,4 +149,43 @@ test('opens the thesis from the homepage link', async ({ page }) => {
     await expect(dialog.getByText(/384 held-out theorems/)).toBeVisible();
     await dialog.getByRole('button', { name: 'Close project' }).click();
     await expect(card).toBeFocused();
+});
+
+test('connects the timeline dots center to center without extending past either end', async ({ page }, info) => {
+    await page.goto('/');
+    const timeline = page.locator('.home-timeline');
+    await expect(timeline.locator('li')).toHaveCount(4);
+    for (const width of [320, 390, 768, 1440]) {
+        await page.setViewportSize({width, height: 900});
+        const markers = await timeline.locator('li').evaluateAll((items) => items.map((item) => {
+            const box = item.getBoundingClientRect();
+            const dot = getComputedStyle(item, '::before');
+            const line = getComputedStyle(item, '::after');
+            return {
+                x: box.x + parseFloat(dot.left),
+                y: box.y + parseFloat(dot.top),
+                lineX: box.x + parseFloat(line.left),
+                lineY: box.y + parseFloat(line.top),
+                lineHeight: parseFloat(line.height),
+                hasLine: line.content !== 'none',
+                borderWidth: getComputedStyle(item).borderLeftWidth,
+            };
+        }));
+        for (const [i, marker] of markers.entries()) {
+            expect(marker.x).toBeCloseTo(markers[0].x, 1);
+            expect(marker.borderWidth).toBe('0px');
+            if (i === markers.length - 1) {
+                expect(marker.hasLine).toBe(false);
+            } else {
+                expect(marker.hasLine).toBe(true);
+                expect(marker.lineX).toBeCloseTo(marker.x, 1);
+                expect(marker.lineY).toBeCloseTo(marker.y, 1);
+                expect(marker.lineY + marker.lineHeight).toBeCloseTo(markers[i + 1].y, 1);
+            }
+        }
+        if (screenshotDir && width === (info.project.name === 'phone' ? 390 : 1440)) {
+            await mkdir(screenshotDir, { recursive: true });
+            await timeline.screenshot({path: join(screenshotDir, `${info.project.name}-timeline.png`)});
+        }
+    }
 });

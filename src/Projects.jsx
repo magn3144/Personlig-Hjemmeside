@@ -27,7 +27,11 @@ const thesis = {
 
 const csvProjects = projectCsv.trimEnd().split(/\r?\n/).slice(1).filter(Boolean).map((row) => {
     const [name, category, date, description, file, icon, link] = row.split(';');
-    return { name, category, date, description, file, icon, link: link?.trim() };
+    const url = link?.trim();
+    const links = url && url !== '#' ? [
+        { label: icon === 'github' ? 'View on GitHub' : 'Play on Unity', url },
+    ] : [];
+    return { name, category, date, description, file, links };
 });
 
 const projects = [thesis, ...csvProjects];
@@ -86,15 +90,25 @@ function ProjectDialog({ project, onClose }) {
             </div>
             <div id="popup-text">
                 <span className="date-text">{project.date}</span>
-                {project.link && project.link !== '#' ? (
-                    <a href={project.link} target="_blank" rel="noopener noreferrer" className="icon popup-icon">
-                        <img src={image(project.icon + '.png')} alt="Open project link" />
-                    </a>
-                ) : project.icon && <span className="icon popup-icon"><img src={image(project.icon + '.png')} alt="" /></span>}
-                {project.description.split('<br>').map((line, i) => <Fragment key={i}>{i > 0 && <br />}{line}</Fragment>)}
-                {project.links && (
-                    <ul className="project-source-links" aria-label="Thesis source code">
-                        {project.links.map(({ label, url }) => <li key={url}><a href={url}>{label}</a></li>)}
+                <div className="project-description">
+                    {project.description.split('<br><br>').map((paragraph, i) => (
+                        <p key={i}>
+                            {paragraph.split('<br>').map((line, j) => (
+                                <Fragment key={j}>{j > 0 && <br />}{line}</Fragment>
+                            ))}
+                        </p>
+                    ))}
+                </div>
+                {project.links.length > 0 && (
+                    <ul className="project-source-links" role="list" aria-label="Project links">
+                        {project.links.map(({ label, url }) => (
+                            <li key={url}>
+                                <a href={url} target="_blank" rel="noopener noreferrer">
+                                    <img src={image(url.startsWith('https://github.com/') ? 'github.png' : 'unity.png')} alt="" />
+                                    {label}
+                                </a>
+                            </li>
+                        ))}
                     </ul>
                 )}
             </div>
