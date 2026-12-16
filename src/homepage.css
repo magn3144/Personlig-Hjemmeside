@@ -140,24 +140,40 @@
     padding: 0 0 0 .45rem;
 }
 .home-timeline li {
+    --timeline-marker-y: .7em;
     position: relative;
-    border-left: 1px solid #c8d1f6;
     padding: 0 0 1.65rem 1.55rem;
+    font-size: clamp(1rem, 1.45vw, 1.2rem);
 }
 .home-timeline li:last-child { padding-bottom: 0; }
-.home-timeline li::before {
+.home-timeline li::before,
+.home-timeline li:not(:last-child)::after {
     content: "";
     position: absolute;
-    left: -.325rem;
-    top: .4rem;
-    height: .6rem;
-    width: .6rem;
+    left: 0;
+    top: var(--timeline-marker-y);
+}
+.home-timeline li::before {
+    height: .7rem;
+    width: .7rem;
+    box-sizing: border-box;
     border: 2px solid #5266c5;
     border-radius: 50%;
     background: #fff;
+    transform: translate(-50%, -50%);
+    z-index: 1;
 }
-.home-timeline h3 { font-size: clamp(1rem, 1.45vw, 1.2rem); font-weight: 650; line-height: 1.4; }
+.home-timeline li:not(:last-child)::after {
+    /* Each segment spans exactly one marker center to the next. */
+    height: 100%;
+    width: 1px;
+    background: #c8d1f6;
+    transform: translateX(-50%);
+}
+.home-timeline h3 { font-size: inherit; font-weight: 650; line-height: 1.4; }
+.home-timeline .home-thesis-link { font-size: 1rem; }
 .home-timeline p {
+    font-size: 1rem;
     color: #39415b;
     margin-top: .35rem;
     line-height: 1.6;

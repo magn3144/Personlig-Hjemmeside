@@ -1,6 +1,6 @@
 import { Fragment, useEffect, useRef, useState } from 'react';
 import projectCsv from '../ProjectsHTML.csv?raw';
-import thesisSearch from '../images/thesis-search.svg';
+import thesisCoverTree from '../images/thesis-cover-tree.webp';
 
 const imageUrls = import.meta.glob('../images/*.{jpg,png,PNG,ico}', {
     eager: true, import: 'default', query: '?url',
@@ -13,12 +13,13 @@ const thesis = {
     name: 'Master’s Thesis: LLM Theorem Proving in Lean',
     category: 'ML / Data',
     date: 'DTU Compute · November 2026',
-    cover: thesisSearch,
+    cover: thesisCoverTree,
+    coverAlt: 'Proof search tree from the thesis cover, with the successful path highlighted in red',
     description: 'Co-evolutionary Synthetic Data Generation for Formal Mathematics<br><br>' +
-        'I built a GPU-based self-play system that trains a language model to prove theorems in Lean. ' +
-        'The system generates synthetic conjectures for training and uses AlphaProof-style AND–OR tree search to find proofs.<br><br>' +
-        'I compared self-play with expert iteration and parallel sampling on 384 held-out theorems. ' +
-        'The experiments established that the combined system was feasible, but did not show a reliable advantage over expert iteration on held-out problems.',
+        'I implemented the AND–OR tree search described in the AlphaProof paper for Lean and integrated it into the Self-Play Theorem Prover (STP) training loop. ' +
+        'The system generates its own conjectures for training, and I parallelized the training pipeline across multiple GPUs and CPU cores.<br><br>' +
+        'In a run with an LLM solver, the share of generated conjectures that passed the training filters rose from 2% to over 3.5% across 10 rounds. ' +
+        'In the longest AlphaProof experiment, STP overtook expert iteration in cumulative solve rate, proving more unique theorems for the same number of solve attempts.',
     links: [
         { label: 'Self-play training code', url: 'https://github.com/magn3144/alpha-STP' },
         { label: 'Tree-search prover code', url: 'https://github.com/magn3144/delta-proof' },
@@ -27,7 +28,11 @@ const thesis = {
 
 const csvProjects = projectCsv.trimEnd().split(/\r?\n/).slice(1).filter(Boolean).map((row) => {
     const [name, category, date, description, file, icon, link] = row.split(';');
-    return { name, category, date, description, file, icon, link: link?.trim() };
+    const url = link?.trim();
+    const links = url && url !== '#' ? [
+        { label: icon === 'github' ? 'View on GitHub' : 'Play on Unity', url },
+    ] : [];
+    return { name, category, date, description, file, links };
 });
 
 const projects = [thesis, ...csvProjects];
@@ -41,11 +46,11 @@ function ProjectCard({ project, onOpen }) {
                 <span className="project-item-title">{name}</span>
                 <img src={cover ?? image(file)} alt="" loading="lazy" />
             </span>
-            <span className="project-text-container" aria-hidden="true">
+            {!cover && <span className="project-text-container" aria-hidden="true">
                 <strong>{name}</strong>
                 <span className="date-text">{date}</span>
                 <span>{excerpt.length > 100 ? excerpt.slice(0, 100) + '...' : excerpt}</span>
-            </span>
+            </span>}
         </button>
     );
 }
@@ -80,21 +85,32 @@ function ProjectDialog({ project, onClose }) {
             onClick={closeOnBackdrop}>
             <button ref={closeButton} type="button" className="dialog-close"
                 aria-label="Close project" onClick={close}>×</button>
-            <div className="project-dialog-image">
-                <img src={project.cover ?? image(project.file)} alt="" className="popup-image" />
-                <h2 className="centered-on-image" id="project-title">{project.name}</h2>
+            <div className={project.coverAlt ? "project-dialog-image thesis-dialog-image" : "project-dialog-image"}>
+                <img src={project.cover ?? image(project.file)} alt={project.coverAlt ?? ""} className="popup-image" />
+                {!project.coverAlt && <h2 className="centered-on-image" id="project-title">{project.name}</h2>}
             </div>
             <div id="popup-text">
+                {project.coverAlt && <h2 className="thesis-dialog-title" id="project-title">{project.name}</h2>}
                 <span className="date-text">{project.date}</span>
-                {project.link && project.link !== '#' ? (
-                    <a href={project.link} target="_blank" rel="noopener noreferrer" className="icon popup-icon">
-                        <img src={image(project.icon + '.png')} alt="Open project link" />
-                    </a>
-                ) : project.icon && <span className="icon popup-icon"><img src={image(project.icon + '.png')} alt="" /></span>}
-                {project.description.split('<br>').map((line, i) => <Fragment key={i}>{i > 0 && <br />}{line}</Fragment>)}
-                {project.links && (
-                    <ul className="project-source-links" aria-label="Thesis source code">
-                        {project.links.map(({ label, url }) => <li key={url}><a href={url}>{label}</a></li>)}
+                <div className="project-description">
+                    {project.description.split('<br><br>').map((paragraph, i) => (
+                        <p key={i}>
+                            {paragraph.split('<br>').map((line, j) => (
+                                <Fragment key={j}>{j > 0 && <br />}{line}</Fragment>
+                            ))}
+                        </p>
+                    ))}
+                </div>
+                {project.links.length > 0 && (
+                    <ul className="project-source-links" role="list" aria-label="Project links">
+                        {project.links.map(({ label, url }) => (
+                            <li key={url}>
+                                <a href={url} target="_blank" rel="noopener noreferrer">
+                                    <img src={image(url.startsWith('https://github.com/') ? 'github.png' : 'unity.png')} alt="" />
+                                    {label}
+                                </a>
+                            </li>
+                        ))}
                     </ul>
                 )}
             </div>
