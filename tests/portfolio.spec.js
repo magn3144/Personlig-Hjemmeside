@@ -146,7 +146,9 @@ test('opens the thesis from the homepage link', async ({ page }) => {
     await expect(card).toBeInViewport();
     await card.click();
     const dialog = page.getByRole('dialog');
-    await expect(dialog.getByText(/384 held-out theorems/)).toBeVisible();
+    await expect(dialog.getByText(/parallelized the training pipeline across multiple GPUs and CPU cores/)).toBeVisible();
+    await expect(dialog.getByText(/from 2% to over 3.5%/)).toBeVisible();
+    await expect(dialog.getByText(/overtook expert iteration in cumulative solve rate/)).toBeVisible();
     await dialog.getByRole('button', { name: 'Close project' }).click();
     await expect(card).toBeFocused();
 });

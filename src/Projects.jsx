@@ -15,10 +15,10 @@ const thesis = {
     date: 'DTU Compute · November 2026',
     cover: thesisSearch,
     description: 'Co-evolutionary Synthetic Data Generation for Formal Mathematics<br><br>' +
-        'I built a GPU-based self-play system that trains a language model to prove theorems in Lean. ' +
-        'The system generates synthetic conjectures for training and uses AlphaProof-style AND–OR tree search to find proofs.<br><br>' +
-        'I compared self-play with expert iteration and parallel sampling on 384 held-out theorems. ' +
-        'The experiments established that the combined system was feasible, but did not show a reliable advantage over expert iteration on held-out problems.',
+        'I implemented the AND–OR tree search described in the AlphaProof paper for Lean and integrated it into the Self-Play Theorem Prover (STP) training loop. ' +
+        'The system generates its own conjectures for training, and I parallelized the training pipeline across multiple GPUs and CPU cores.<br><br>' +
+        'In a run with an LLM solver, the share of generated conjectures that passed the training filters rose from 2% to over 3.5% across 10 rounds. ' +
+        'In the longest AlphaProof experiment, STP overtook expert iteration in cumulative solve rate, proving more unique theorems for the same number of solve attempts.',
     links: [
         { label: 'Self-play training code', url: 'https://github.com/magn3144/alpha-STP' },
         { label: 'Tree-search prover code', url: 'https://github.com/magn3144/delta-proof' },
