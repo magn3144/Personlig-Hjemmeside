@@ -42,7 +42,7 @@ test('clicks through all pages, project dialogs, and course links', async ({ pag
     await page.goto('/');
     await expect(page.getByRole('heading', { name: 'Magnus E. Bennett' })).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Welcome to my portfolio.' })).toBeVisible();
-    await expect(page.getByText('DTU student with a passion for programming')).toBeVisible();
+    await expect(page.getByText('Software developer based in Copenhagen')).toBeVisible();
     await expect(page.getByRole('img', { name: 'Self Portrait' })).toBeVisible();
     await expect(page.getByRole('heading', { name: 'My timeline' })).toBeVisible();
     await expect(page.getByRole('link', { name: 'LinkedIn' })).toHaveAttribute('href', 'https://www.linkedin.com/in/magn3144/');
@@ -59,7 +59,7 @@ test('clicks through all pages, project dialogs, and course links', async ({ pag
     await navigate(page, 'Projects');
     await expect(page).toHaveURL(/projects\.html$/);
     await expect(page.getByRole('heading', {name: 'ML / Data'})).toBeVisible();
-    await expect(page.locator('.project-item')).toHaveCount(11);
+    await expect(page.locator('.project-item')).toHaveCount(12);
     await assertNoOverflow(page);
 
     const cards = page.locator('.project-item');
@@ -73,7 +73,8 @@ test('clicks through all pages, project dialogs, and course links', async ({ pag
         await expect(dialog).toBeVisible();
         await expect(dialog.getByRole('heading')).toHaveText(await card.getAttribute('aria-label'));
         if (i === 0) {
-            await expect(dialog.getByRole('link', {name: 'Open project link'})).toHaveAttribute('href', /github\.com/);
+            await expect(dialog.getByRole('link', {name: 'Self-play training code'})).toHaveAttribute('href', 'https://github.com/magn3144/alpha-STP');
+            await expect(dialog.getByRole('link', {name: 'Tree-search prover code'})).toHaveAttribute('href', 'https://github.com/magn3144/delta-proof');
             await screenshot(page, info.project.name, 'project-detail');
             await page.keyboard.press('Escape');
         } else if (i === 1) {
@@ -114,4 +115,17 @@ test('keeps content inside the viewport from small phones to ultrawide desktops'
             await assertNoOverflow(page);
         }
     }
+});
+
+test('opens the thesis from the homepage link', async ({ page }) => {
+    await page.goto('/');
+    await page.getByRole('link', { name: 'View my master’s thesis project' }).click();
+    await expect(page).toHaveURL(/projects\.html#master-thesis$/);
+    const card = page.getByRole('button', { name: 'Master’s Thesis: LLM Theorem Proving in Lean' });
+    await expect(card).toBeInViewport();
+    await card.click();
+    const dialog = page.getByRole('dialog');
+    await expect(dialog.getByText(/384 held-out theorems/)).toBeVisible();
+    await dialog.getByRole('button', { name: 'Close project' }).click();
+    await expect(card).toBeFocused();
 });
