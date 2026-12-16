@@ -1,66 +1,13 @@
-<!DOCTYPE html>
-
+<!doctype html>
 <html lang="en">
     <head>
-        <meta charset="UTF-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <link rel="icon" type="image/x-icon" href="/images/favicon.ico">
-        <link rel="stylesheet" href="global.css">
-        <link rel="stylesheet" href="style_courses_grades.css">
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <link rel="icon" href="/images/favicon.ico" />
         <title>Portfolio</title>
-        <script src="course_list.js"></script>
     </head>
     <body>
-        <header>
-            <h1 class="name-displayer">Magnus E. Bennett</h1>
-            <nav class="navigation-bar">
-                <menu class="link-container">
-                    <li>
-                        <a id="home" href="index.html">Home</a>
-                    </li>
-                    <li>
-                        <a href="projects.html">Projects</a>
-                    </li>
-                    <li>
-                        <a href="courses_grades.html"><u>Courses</u></a>
-                    </li>
-                </menu>
-            </nav>
-            <div class="burger-menu">
-                <div class="burger-menu-line"></div>
-                <div class="burger-menu-line"></div>
-                <div class="burger-menu-line"></div>
-            </div>
-            <figure class="background-container">
-                <p class="welcome-displayer">A complete list of the courses i have taken at dtu</p>
-                <img class="cover-displayer" src="images/DTUBygning101.jpg" alt="Cover">
-            </figure>
-        </header>
-        <menu>
-            <section id="course-list">
-                <div id="course-grid">
-                    <div class="course-row">
-                        <p class="course-item name">Course Name</p>
-                        <!-- <h1 class="course-item grade">Grade</h1> -->
-                        <p class="course-item ects">ECTS</p>
-                        <p class="course-item semester">Semester</p>
-                    </div>
-                </div>
-            </section>
-        </menu>
-        <footer>
-            <ul>
-                <li>
-                    <a href="https://github.com/magn3144" target="_blank" class="icon"><img src="images/github.png"></a>
-                </li>
-                <li>
-                    <a href="https://play.unity.com/u/Magn3144" target="_blank" class="icon"><img src="images/unity.png"></a>
-                </li>
-                <li>
-                    <a href="https://www.linkedin.com/in/magn3144/" target="_blank"><img src="images/linkedin.png" class="icon"></a>
-                </li>
-            </ul>
-        </footer>
-        <script src="dropdown.js"></script>
+        <div id="root" data-page="courses"></div>
+        <script type="module" src="/src/main.jsx"></script>
     </body>
 </html>

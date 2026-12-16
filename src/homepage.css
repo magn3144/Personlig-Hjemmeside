@@ -1,0 +1,181 @@
+/* The homepage keeps the original indigo wave and portrait, with one shared
+   content width and clear rhythm from the intro through the timeline. */
+:root {
+    --home-edge: clamp(1.25rem, 5vw, 4.5rem);
+    --home-width: 70rem;
+}
+
+.home-frame {
+    width: min(calc(100% - var(--home-edge) * 2), var(--home-width));
+    margin-inline: auto;
+}
+
+.portfolio-header.page-home {
+    padding: clamp(1.25rem, 2.7vw, 2.5rem) max(var(--home-edge), calc((100% - var(--home-width)) / 2)) 0;
+    min-height: clamp(23rem, 38vw, 34rem);
+    isolation: isolate;
+    background: #070a13;
+    align-items: start;
+}
+.page-home .name-displayer {
+    align-self: center;
+    font-size: clamp(1.05rem, 2vw, 1.5rem);
+}
+.page-home .navigation-bar { margin-top: 0; align-self: center; }
+.page-home .navigation-bar a { font-size: clamp(.85rem, 1.05vw, 1rem); }
+.page-home .navigation-bar a[aria-current="page"] {
+    text-underline-offset: .4em;
+    text-decoration: underline;
+    text-decoration-color: #9daaff;
+}
+.page-home .navigation-bar a[aria-current="page"] u { text-decoration: none; }
+.page-home .background-container { align-items: center; }
+.page-home .cover-displayer {
+    z-index: -2;
+    object-position: center 56%;
+    opacity: .8;
+}
+.page-home::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(90deg, #070a13e8, #070a13b8 36%, #070a1326 75%),
+                linear-gradient(0deg, #070a13b3, transparent 26%);
+    pointer-events: none;
+}
+.page-home .welcome-displayer {
+    padding: clamp(2.5rem, 4.5vw, 4rem) 0 clamp(3rem, 7vw, 5.5rem);
+    font-family: system-ui, sans-serif;
+    font-size: 1rem;
+    text-align: left;
+    text-transform: none;
+    text-shadow: none;
+}
+
+.page-home .welcome-displayer { max-width: 37rem; }
+.page-home .welcome-displayer h2 {
+    font-size: clamp(2.4rem, 5.4vw, 5.25rem);
+    line-height: .99;
+    font-weight: 680;
+    letter-spacing: -.062em;
+    text-wrap: balance;
+    margin-bottom: clamp(.8rem, 2vw, 1.5rem);
+}
+.page-home .welcome-displayer p {
+    max-width: 33ch;
+    color: #d3daf0;
+    font-size: clamp(1.05rem, 1.65vw, 1.45rem);
+    line-height: 1.5;
+    text-wrap: pretty;
+}
+
+.home-main {
+    background: #fff;
+    color: #141931;
+    font-family: system-ui, sans-serif;
+    text-transform: none;
+    overflow-wrap: break-word;
+}
+.home-about {
+    background: #edf0ff;
+    border-bottom: 1px solid #dfe4f8;
+}
+.home-about-inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) clamp(10.5rem, 22vw, 18rem);
+    align-items: center;
+    gap: clamp(1.5rem, 7vw, 6rem);
+    padding-block: clamp(2rem, 5vw, 4.5rem);
+}
+.home-label {
+    color: #3948a8;
+    font-family: 'IBM Flex Mono Regular', monospace;
+    font-size: .85rem;
+    font-weight: 600;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    margin-bottom: .85rem;
+}
+.home-tagline {
+    max-width: 23ch;
+    font-size: clamp(1.8rem, 3.8vw, 3.4rem);
+    line-height: 1.08;
+    font-weight: 680;
+    letter-spacing: -.045em;
+    text-wrap: balance;
+    margin-bottom: 1rem;
+}
+.home-bio {
+    max-width: 57ch;
+    color: #39415b;
+    font-size: clamp(1rem, 1.45vw, 1.2rem);
+    line-height: 1.65;
+}
+.home-portrait {
+    width: 100%;
+    overflow: hidden;
+    border-radius: 1rem;
+    border: 1px solid #dde2f2;
+    background: #e2e7fb;
+    aspect-ratio: 1;
+    box-shadow: 0 .75rem 2rem #14193116;
+}
+.home-portrait img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 29%;
+}
+.home-history { padding-block: clamp(2.5rem, 6vw, 5.5rem); }
+.home-history h2 {
+    margin-bottom: clamp(1.35rem, 3vw, 2.5rem);
+    font-weight: 680;
+    font-size: clamp(1.7rem, 3.25vw, 2.75rem);
+    letter-spacing: -.04em;
+}
+.home-timeline {
+    max-width: 72ch;
+    padding: 0 0 0 .45rem;
+}
+.home-timeline li {
+    position: relative;
+    border-left: 1px solid #c8d1f6;
+    padding: 0 0 1.65rem 1.55rem;
+}
+.home-timeline li:last-child { padding-bottom: 0; }
+.home-timeline li::before {
+    content: "";
+    position: absolute;
+    left: -.325rem;
+    top: .4rem;
+    height: .6rem;
+    width: .6rem;
+    border: 2px solid #5266c5;
+    border-radius: 50%;
+    background: #fff;
+}
+.home-timeline h3 { font-size: clamp(1rem, 1.45vw, 1.2rem); font-weight: 650; line-height: 1.4; }
+.home-timeline p {
+    color: #39415b;
+    margin-top: .35rem;
+    line-height: 1.6;
+}
+
+@media (max-width: 640px) {
+    .portfolio-header.page-home { min-height: clamp(22rem, 90vw, 27rem); gap: 0 1rem; }
+    .page-home .cover-displayer { object-position: 64% center; }
+    .page-home::after {
+        background: linear-gradient(90deg, #070a13d6, #070a1366),
+                    linear-gradient(0deg, #070a13b3, transparent 45%);
+    }
+    .page-home .welcome-displayer { padding: 2.25rem 0 2.75rem; }
+    .page-home .welcome-displayer h2 { font-size: clamp(2.2rem, 10.1vw, 3.75rem); }
+    .home-about-inner {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 1.45rem;
+    }
+    .home-portrait { max-width: 14rem; }
+    .home-timeline li { padding-left: 1.25rem; }
+}
