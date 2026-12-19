@@ -71,7 +71,7 @@ test('clicks through all pages, project dialogs, and course links', async ({ pag
         else await card.click();
         const dialog = page.getByRole('dialog');
         await expect(dialog).toBeVisible();
-        await expect(dialog.getByRole('heading')).toHaveText(await card.getAttribute('aria-label'));
+        await expect(dialog.getByRole('heading', {level: 2})).toHaveText(await card.getAttribute('aria-label'));
         const date = await dialog.locator('#popup-text > .date-text').boundingBox();
         const description = await dialog.locator('.project-description').boundingBox();
         expect(description.y).toBeGreaterThan(date.y + date.height);
@@ -138,6 +138,41 @@ test('keeps content inside the viewport from small phones to ultrawide desktops'
     }
 });
 
+test('centers the thesis thumbnail title like the other project titles', async ({ page }) => {
+    await page.goto('/projects.html');
+    for (const width of [320, 641, 1440]) {
+        await page.setViewportSize({width, height: 900});
+        const titles = page.locator('.project-item-title');
+        const offsets = await titles.evaluateAll((items) => items.slice(0, 2).map((title) => {
+            const box = title.getBoundingClientRect();
+            const card = title.closest('.project-item').getBoundingClientRect();
+            return (box.top + box.height / 2 - (card.top + card.height / 2)) / box.height;
+        }));
+        expect(offsets).toHaveLength(2);
+        expect(offsets[0]).toBeCloseTo(width <= 640 ? 0 : -0.45, 1);
+        expect(offsets[0]).toBeCloseTo(offsets[1], 1);
+    }
+});
+
+test('reveals the thesis card preview on hover and keyboard focus', async ({ page }, info) => {
+    test.skip(info.project.name === 'phone', 'Touch cards do not use a hover reveal');
+    await page.goto('/projects.html');
+    const card = page.locator('#master-thesis');
+    const artwork = card.locator('.project-image-container');
+    await expect(artwork).toHaveCSS('transform', 'none');
+    await card.hover();
+    await expect(artwork).not.toHaveCSS('transform', 'none');
+    const preview = card.locator('.project-text-container');
+    await expect(preview).toContainText('Training a language model');
+    await expect(preview).toBeInViewport({ ratio: 0.9 });
+    await page.mouse.move(1, 1);
+    await expect(artwork).toHaveCSS('transform', 'none');
+    await page.keyboard.press('Tab');
+    await card.focus();
+    await expect(card).toBeFocused();
+    await expect(artwork).not.toHaveCSS('transform', 'none');
+});
+
 test('opens the thesis from the homepage link', async ({ page }) => {
     await page.goto('/');
     await page.getByRole('link', { name: 'View my master’s thesis project' }).click();
@@ -153,9 +188,13 @@ test('opens the thesis from the homepage link', async ({ page }) => {
     const cardArtwork = card.locator('img');
     await expect(cardArtwork).toHaveAttribute('src', /thesis-cover-tree/);
     await expect(cardArtwork).toHaveCSS('object-fit', 'contain');
-    await expect(dialog.getByText(/parallelized the training pipeline across multiple GPUs and CPU cores/)).toBeVisible();
+    await expect(dialog.getByRole('heading', {level: 3})).toHaveText([
+        'Summary', 'How it works', 'What the experiments showed',
+    ]);
+    await expect(dialog.getByText(/a language that can check each proof for correctness/)).toBeVisible();
+    await expect(dialog.getByText(/batch inference across GPUs/)).toBeVisible();
     await expect(dialog.getByText(/from 2% to over 3.5%/)).toBeVisible();
-    await expect(dialog.getByText(/overtook expert iteration in cumulative solve rate/)).toBeVisible();
+    await expect(dialog.getByText(/edged ahead of expert iteration/)).toBeVisible();
     await dialog.getByRole('button', { name: 'Close project' }).click();
     await expect(card).toBeFocused();
 });

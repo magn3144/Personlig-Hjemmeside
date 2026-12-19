@@ -15,11 +15,30 @@ const thesis = {
     date: 'DTU Compute · November 2026',
     cover: thesisCoverTree,
     coverAlt: 'Proof search tree from the thesis cover, with the successful path highlighted in red',
-    description: 'Co-evolutionary Synthetic Data Generation for Formal Mathematics<br><br>' +
-        'I implemented the AND–OR tree search described in the AlphaProof paper for Lean and integrated it into the Self-Play Theorem Prover (STP) training loop. ' +
-        'The system generates its own conjectures for training, and I parallelized the training pipeline across multiple GPUs and CPU cores.<br><br>' +
-        'In a run with an LLM solver, the share of generated conjectures that passed the training filters rose from 2% to over 3.5% across 10 rounds. ' +
-        'In the longest AlphaProof experiment, STP overtook expert iteration in cumulative solve rate, proving more unique theorems for the same number of solve attempts.',
+    thesisTitle: 'Co-evolutionary Synthetic Data Generation for Formal Mathematics',
+    excerpt: 'Training a language model to prove theorems and generate new problems in Lean.',
+    sections: [
+        {
+            title: "Summary",
+            paragraphs: [
+                "I built a system that trains a language model to prove mathematical theorems in Lean, a language that can check each proof for correctness. Because verified proofs are scarce, I tested whether the system could learn more efficiently by inventing new theorems to practise on. In the longest experiment, it proved slightly more distinct theorems from the dataset than a system that trained without inventing new problems.",
+            ],
+        },
+        {
+            title: "How it works",
+            paragraphs: [
+                "I implemented an AlphaProof-style search. The model suggests proof steps, and Lean checks each step and returns the goals that remain. The search tries alternative steps and must solve every subgoal created by a chosen step. This is what makes it an AND–OR tree: any valid route can work, but all subgoals on that route must be proved.",
+                "I combined that search with the Self-play LLM Theorem Provers (STP) training loop. A model proposes conjectures (statements that might be true) suited to the prover’s current ability. Lean checks the proofs the solver finds, and the resulting examples are used for training. I built the pipeline to batch inference across GPUs and run independent Lean searches concurrently on CPU cores.",
+            ],
+        },
+        {
+            title: "What the experiments showed",
+            paragraphs: [
+                "I compared self-play with two baselines: parallel sampling, which keeps the model fixed and makes more attempts, and expert iteration, which trains on successful proofs without generating conjectures. I tracked how many distinct theorems from the dataset each method had proved for a given total number of attempts.",
+                "The combined system outperformed parallel sampling on that measure and edged ahead of expert iteration in the longest tree-search run. In a separate experiment with a language-model solver, the share of generated conjectures that passed the training filters rose from 2% to over 3.5% across ten rounds. The results show that self-play can work with tree search; they do not establish that it generalizes better to unseen theorems.",
+            ],
+        },
+    ],
     links: [
         { label: 'Self-play training code', url: 'https://github.com/magn3144/alpha-STP' },
         { label: 'Tree-search prover code', url: 'https://github.com/magn3144/delta-proof' },
@@ -39,18 +58,18 @@ const projects = [thesis, ...csvProjects];
 
 function ProjectCard({ project, onOpen }) {
     const { name, date, description, file, cover, id } = project;
-    const excerpt = description.replaceAll('<br>', ' ');
+    const excerpt = project.excerpt ?? description.replaceAll('<br>', ' ');
     return (
         <button id={id} type="button" className="project-item" onClick={(event) => onOpen(project, event.currentTarget)} aria-label={name}>
             <span className="project-image-container">
                 <span className="project-item-title">{name}</span>
                 <img src={cover ?? image(file)} alt="" loading="lazy" />
             </span>
-            {!cover && <span className="project-text-container" aria-hidden="true">
+            <span className="project-text-container" aria-hidden="true">
                 <strong>{name}</strong>
                 <span className="date-text">{date}</span>
                 <span>{excerpt.length > 100 ? excerpt.slice(0, 100) + '...' : excerpt}</span>
-            </span>}
+            </span>
         </button>
     );
 }
@@ -93,7 +112,13 @@ function ProjectDialog({ project, onClose }) {
                 {project.coverAlt && <h2 className="thesis-dialog-title" id="project-title">{project.name}</h2>}
                 <span className="date-text">{project.date}</span>
                 <div className="project-description">
-                    {project.description.split('<br><br>').map((paragraph, i) => (
+                    {project.sections && <p className="thesis-formal-title">{project.thesisTitle}</p>}
+                    {project.sections ? project.sections.map(({ title, paragraphs }) => (
+                        <section key={title} className="project-description-section">
+                            <h3>{title}</h3>
+                            {paragraphs.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
+                        </section>
+                    )) : project.description.split('<br><br>').map((paragraph, i) => (
                         <p key={i}>
                             {paragraph.split('<br>').map((line, j) => (
                                 <Fragment key={j}>{j > 0 && <br />}{line}</Fragment>
