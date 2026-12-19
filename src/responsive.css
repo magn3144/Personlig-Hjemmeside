@@ -247,7 +247,6 @@ a.course-row:hover { box-shadow: 0 0 12px #0004; }
 #master-thesis .project-image-container {
     display: grid;
     grid-template-rows: minmax(0, 1fr) auto;
-    transform: none;
     background: #f7f6f2;
 }
 #master-thesis .project-image-container img {
@@ -289,6 +288,9 @@ a.course-row:hover { box-shadow: 0 0 12px #0004; }
     line-height: 1.65;
 }
 #popup-text .project-description p + p { margin-top: .9em; }
+#popup-text .thesis-formal-title { color: #4a5169; font-style: italic; }
+.project-description-section { margin-top: 1.35em; }
+.project-description-section h3 { font-size: 1.15em; line-height: 1.3; margin: 0 0 .45em; }
 
 .project-source-links {
     display: flex;
