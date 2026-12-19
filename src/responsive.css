@@ -243,25 +243,11 @@ a.course-row:hover { box-shadow: 0 0 12px #0004; }
     scroll-margin-top: 5rem;
 }
 
-/* Keep the cover diagram intact instead of cropping or covering it with text. */
-#master-thesis .project-image-container {
-    display: grid;
-    grid-template-rows: minmax(0, 1fr) auto;
-    background: #f7f6f2;
-}
+/* Keep the original cover art framed while using the shared card title layout. */
+#master-thesis .project-image-container { background: #f7f6f2; }
 #master-thesis .project-image-container img {
-    grid-row: 1;
     object-fit: contain;
-    min-height: 0;
     padding: clamp(.35rem, 2vw, 1.5rem);
-}
-#master-thesis .project-item-title {
-    grid-row: 2;
-    position: static;
-    transform: none;
-    margin: 0;
-    font-size: clamp(.8rem, 1.5vw, 1.35rem);
-    padding: .65rem .5rem;
 }
 .thesis-dialog-image {
     height: clamp(8rem, 33vw, 19rem);

@@ -138,6 +138,22 @@ test('keeps content inside the viewport from small phones to ultrawide desktops'
     }
 });
 
+test('centers the thesis thumbnail title like the other project titles', async ({ page }) => {
+    await page.goto('/projects.html');
+    for (const width of [320, 641, 1440]) {
+        await page.setViewportSize({width, height: 900});
+        const titles = page.locator('.project-item-title');
+        const offsets = await titles.evaluateAll((items) => items.slice(0, 2).map((title) => {
+            const box = title.getBoundingClientRect();
+            const card = title.closest('.project-item').getBoundingClientRect();
+            return (box.top + box.height / 2 - (card.top + card.height / 2)) / box.height;
+        }));
+        expect(offsets).toHaveLength(2);
+        expect(offsets[0]).toBeCloseTo(width <= 640 ? 0 : -0.45, 1);
+        expect(offsets[0]).toBeCloseTo(offsets[1], 1);
+    }
+});
+
 test('reveals the thesis card preview on hover and keyboard focus', async ({ page }, info) => {
     test.skip(info.project.name === 'phone', 'Touch cards do not use a hover reveal');
     await page.goto('/projects.html');
